@@ -1,0 +1,25 @@
+# Runs the app and MongoDB. Settings can go in a .env file next to this one.
+# JWT_SECRET=any_long_random_text GROQ_API_KEY=your_key docker compose up --build
+# To use Atlas instead of the bundled database, also set MONGODB_URL.
+services:
+  mongo:
+    image: mongo:8
+    ports:
+      # For Compass: mongodb://127.0.0.1:27018
+      - "127.0.0.1:27018:27017"
+    volumes:
+      - mongo-data:/data/db
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      MONGODB_URL: ${MONGODB_URL:-mongodb://mongo:27017/interviewiq}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET to a long random string}
+      COOKIE_SECURE: "false"
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-120b}
+    depends_on:
+      - mongo
+volumes:
+  mongo-data:
